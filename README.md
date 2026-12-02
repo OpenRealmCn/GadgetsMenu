@@ -56,6 +56,15 @@ All tunables live in `gradle.properties`:
 | `spigotVersion` | `1.8.8-R0.1-SNAPSHOT` | CodeMC NMS coordinate |
 | `javaVersion` | `21` | Gradle toolchain |
 | `targetBytecode` | `21` | `--release` passed to javac |
+| `projectVersion` | `1.0.0` | Stamped into `plugin.yml` and the jar name |
+
+Override any of them from the command line. **On PowerShell, quote the whole argument**,
+otherwise `-PprojectVersion=2.5.0` gets split and Gradle looks for a task named `.0.0`:
+
+```powershell
+./gradlew.bat build "-PprojectVersion=2.5.0"    # PowerShell
+./gradlew build -PprojectVersion=2.5.0          # bash
+```
 
 ### Java 21 vs the 1.8.8 runtime
 
