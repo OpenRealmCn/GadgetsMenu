@@ -96,7 +96,9 @@ public class LibDisguise implements GDisguise {
 
       final MobDisguise disguise = new MobDisguise(DisguiseType.CREEPER);
       disguise.setModifyBoundingBox(false);
-      FlagWatcher watcher = disguise.getWatcher();
+      // The anonymous BukkitRunnable below captures this and calls setIgnited/setPowered,
+      // which only CreeperWatcher exposes. The decompiler widened it to FlagWatcher.
+      final CreeperWatcher watcher = (CreeperWatcher) disguise.getWatcher();
       watcher.setCustomNameVisible(showNameForDisguise);
       if (showNameForDisguise) {
          watcher.setCustomName(player.getName());
@@ -174,7 +176,9 @@ public class LibDisguise implements GDisguise {
       };
       MobDisguise disguise = new MobDisguise(DisguiseType.SHEEP);
       disguise.setModifyBoundingBox(false);
-      FlagWatcher watcher = disguise.getWatcher();
+      // The BukkitRunnable below captures this and calls setColor(AnimalColor),
+      // which only SheepWatcher exposes. The decompiler widened it to FlagWatcher.
+      final SheepWatcher watcher = (SheepWatcher) disguise.getWatcher();
       watcher.setCustomNameVisible(showNameForDisguise);
       if (showNameForDisguise) {
          watcher.setCustomName(player.getName());

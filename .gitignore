@@ -14,3 +14,6 @@ cache/
 GadgetsMenu.jar
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+
+# Upstream release jars used as comparison baselines (not redistributable)
+baseline/*.jar

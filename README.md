@@ -12,8 +12,27 @@ provided by the [run-paper](https://github.com/jpenilla/run-task) plugin.
 | `./gradlew build` | passes, produces `build/libs/GadgetsMenu-4.24.0.jar` (~2.2 MB) |
 | NMS versions compiled | all 19 (`v1_8_R3` … `v26_3_R1`) |
 | `./gradlew runServer` | boots Paper 1.8.8 and loads the plugin |
+| `./gradlew compareJar` | PASS against the upstream release |
 | Commands | `/gmenu about`, `/gmenu help`, `/gmysteryboxes help`, `/mysterydust help` all execute |
 | Data files | 55 config files + SQLite database generated on first run |
+
+### Parity with the upstream jar
+
+Verified against `baseline/GadgetsMenu-4.24.0.jar` with `tools/compare-jars.ps1`
+and `tools/run-scenario.ps1` (details in [tools/README.md](tools/README.md)):
+
+| Level | Result |
+|---|---|
+| Entry inventory | 808 / 808 files, 0 missing, 0 extra |
+| `plugin.yml` | byte-identical |
+| Public API (`javap -protected`) | 769 / 769 classes identical |
+| Bytecode (`javap -p -c`, synthetic names collapsed) | 769 / 769 classes identical |
+| Console session on Paper 1.8.8 | 288 / 288 lines identical |
+
+A byte-identical *jar* is not achievable: upstream was built with Maven and
+`Build-Jdk: 25.0.1`, this project with Gradle and the JDK 21/25 toolchains.
+Constant-pool ordering, debug tables and lambda numbering differ; none of it is
+observable to the running plugin, which is what the levels above establish.
 
 ## Requirements
 

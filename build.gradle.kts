@@ -226,6 +226,36 @@ tasks.processResources {
 }
 
 // ---------------------------------------------------------------------------
+// Parity check against the upstream release
+// ---------------------------------------------------------------------------
+// Drop the released jar at baseline/GadgetsMenu-<version>.jar and run
+//   ./gradlew compareJar
+// to diff the inventory and public API of this build against it. See tools/README.md.
+tasks.register<Exec>("compareJar") {
+    group = "verification"
+    description = "Compare the built jar against the upstream baseline jar."
+    dependsOn("jar")
+
+    val built = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+    val baseline = layout.projectDirectory.file("baseline/GadgetsMenu-${project.version}.jar")
+
+    doFirst {
+        if (!baseline.asFile.exists()) {
+            throw GradleException(
+                "Missing ${baseline.asFile}. Put the upstream release jar there to run this check."
+            )
+        }
+    }
+
+    commandLine(
+        "pwsh", "-NoProfile", "-File",
+        layout.projectDirectory.file("tools/compare-jars.ps1").asFile.absolutePath,
+        "-Original", baseline.asFile.absolutePath,
+        "-Rebuilt", built.get().asFile.absolutePath
+    )
+}
+
+// ---------------------------------------------------------------------------
 // runServer
 // ---------------------------------------------------------------------------
 tasks.named<xyz.jpenilla.runpaper.task.RunServer>("runServer") {

@@ -147,11 +147,14 @@ public class CommandGiveAll extends SubCommand {
                   }
                }
 
+               // Declared in the order the lambda captures them (quality, chance,
+               // expiryDate, requirePerm, amount, msg) so the synthetic lambda
+               // parameter list matches the upstream build.
                int finalQuality = quality;
-               int finalAmount = amount;
                Long finalExpiryDate = expiryDate;
-               boolean finalSendMsg = msg;
                boolean finalRequirePerm = requirePerm;
+               int finalAmount = amount;
+               boolean finalSendMsg = msg;
                Bukkit.getScheduler()
                   .runTaskAsynchronously(
                      GadgetsMenu.getInstance(),
