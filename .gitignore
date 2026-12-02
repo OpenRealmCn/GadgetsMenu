@@ -1,0 +1,11 @@
+.gradle/
+build/
+run/
+logs/
+*.log
+.idea/
+*.iml
+out/
+
+# Local build caches (server jars pulled for NMS work)
+cache/
