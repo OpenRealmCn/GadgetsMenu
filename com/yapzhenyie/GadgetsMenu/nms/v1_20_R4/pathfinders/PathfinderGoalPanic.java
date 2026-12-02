@@ -42,7 +42,7 @@ public class PathfinderGoalPanic extends PathfinderGoal {
 
    public boolean b() {
       if (this.creature.ai - this.creature.en() > 100) {
-         this.creature.a((WorldServer)this.creature.dP(), null);
+         this.creature.a((WorldServer)this.creature.dP(), (net.minecraft.world.item.ItemStack)null);
          return false;
       } else {
          return !this.creature.K().l();

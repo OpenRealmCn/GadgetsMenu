@@ -17,11 +17,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Two toolchains: 21 for shared code and 1.17-1.21 NMS, 25 for the 26.x NMS
+      # packages, whose Spigot jars are Java 25 class files.
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: zulu
           java-version: '21'
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '25'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -32,15 +40,24 @@ jobs:
       - name: Build
         run: ./gradlew build --no-daemon
 
-      - name: Verify the NMS dependency actually links
+      - name: Verify every NMS version is packaged
         run: |
-          javap -c -p -classpath build/classes/java/main \
-            com.example.nms188.NMSExamplePlugin > javap.txt
-          grep -F 'net/minecraft/server/v1_8_R3' javap.txt
+          JAR=$(ls build/libs/*.jar | head -1)
+          echo "jar: $JAR"
+          for v in v1_8_R3 v1_12_R1 v1_13_R2 v1_14_R1 v1_15_R1 v1_16_R3 v1_17_R1 \
+                   v1_18_R2 v1_19_R1 v1_19_R2 v1_19_R3 v1_20_R3 v1_20_R4 \
+                   v1_21_R3 v1_21_R6 v1_21_R7 v26_1_R1 v26_2_R1 v26_3_R1; do
+            unzip -l "$JAR" | grep -q "nms/$v/NMSManagerImpl.class" \
+              || { echo "MISSING $v"; exit 1; }
+          done
+          echo "all 19 NMS versions present"
 
-      - name: Verify plugin.yml version was substituted
+      - name: Verify the main class and plugin.yml
         run: |
-          unzip -p build/libs/*.jar plugin.yml | grep -E '^version: [0-9]'
+          JAR=$(ls build/libs/*.jar | head -1)
+          unzip -l "$JAR" | grep -q 'com/yapzhenyie/GadgetsMenu/GadgetsMenu.class'
+          unzip -p "$JAR" plugin.yml | grep -E '^version: [0-9]'
+          unzip -l "$JAR" | grep -q 'songs/'
 
       - name: Upload jar
         uses: actions/upload-artifact@v4

@@ -84,8 +84,8 @@ public class ArmorStandFollower extends EntityArmorStand implements NMSArmorStan
    }
 
    public void inactiveTick() {
-      if (this.bc) {
-         this.bc = false;
+      if (((net.minecraft.world.entity.Entity)this).bc) {
+         ((net.minecraft.world.entity.Entity)this).bc = false;
       }
 
       if (!this.lockTick) {
@@ -98,8 +98,8 @@ public class ArmorStandFollower extends EntityArmorStand implements NMSArmorStan
    }
 
    public void g() {
-      if (this.bc) {
-         this.bc = false;
+      if (((net.minecraft.world.entity.Entity)this).bc) {
+         ((net.minecraft.world.entity.Entity)this).bc = false;
       }
 
       if (Bukkit.getPlayer(this.uuid) != null && (Bukkit.getPlayer(this.uuid) == null || Bukkit.getPlayer(this.uuid).isOnline())) {

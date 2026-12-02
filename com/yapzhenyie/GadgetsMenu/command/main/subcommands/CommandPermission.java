@@ -68,7 +68,6 @@ public class CommandPermission extends SubCommand {
             try {
                page = Integer.parseInt(args[2]);
             } catch (NumberFormatException ex) {
-               int var17 = true;
                MessageType.REQUIRED_NUMBER_FORMAT.send(sender);
                return;
             }

@@ -47,7 +47,7 @@ public class EntityNMSArmorStand extends EntityArmorStand implements NMSArmorSta
       super.collides = false;
       this.hologram = hologram;
       this.forceSetBoundingBox(new NullBoundingBox());
-      this.bc = true;
+      ((net.minecraft.world.entity.Entity)this).bc = true;
    }
 
    public EntityNMSArmorStand(World world, boolean small) {
@@ -60,7 +60,7 @@ public class EntityNMSArmorStand extends EntityArmorStand implements NMSArmorSta
       super.v(true);
       super.collides = false;
       this.forceSetBoundingBox(new NullBoundingBox());
-      this.bc = true;
+      ((net.minecraft.world.entity.Entity)this).bc = true;
    }
 
    public boolean a(WorldServer worldserver, DamageSource source) {
@@ -89,8 +89,8 @@ public class EntityNMSArmorStand extends EntityArmorStand implements NMSArmorSta
    }
 
    public void inactiveTick() {
-      if (this.bc) {
-         this.bc = false;
+      if (((net.minecraft.world.entity.Entity)this).bc) {
+         ((net.minecraft.world.entity.Entity)this).bc = false;
       }
 
       if (!this.lockTick) {
@@ -110,8 +110,8 @@ public class EntityNMSArmorStand extends EntityArmorStand implements NMSArmorSta
    }
 
    public void g() {
-      if (this.bc) {
-         this.bc = false;
+      if (((net.minecraft.world.entity.Entity)this).bc) {
+         ((net.minecraft.world.entity.Entity)this).bc = false;
       }
 
       if (!this.lockTick) {

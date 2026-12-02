@@ -342,10 +342,11 @@ public class MysteryVault {
       }
 
       public static double getIndividualHologramOffsetHeight() {
-         return individualHologramOffsetHeight != null
-            ? individualHologramOffsetHeight
-            : individualHologramOffsetHeight = FileManager.getMysteryBoxesFile()
+         if (individualHologramOffsetHeight == null) {
+            individualHologramOffsetHeight = FileManager.getMysteryBoxesFile()
                .getOrPopulate("Mystery-Boxes.Holograms.Individual-Holograms", "Offset-Height", 1.21);
+         }
+         return individualHologramOffsetHeight;
       }
    }
 }

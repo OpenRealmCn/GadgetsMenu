@@ -148,7 +148,7 @@ public class MySQLManager implements DatabaseManager {
                } catch (SQLException var23) {
                   return;
                } catch (Exception e) {
-                  ex.printStackTrace();
+                  e.printStackTrace();
                   return;
                } finally {
                   if (res != null) {

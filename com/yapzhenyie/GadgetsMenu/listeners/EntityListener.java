@@ -108,7 +108,7 @@ public class EntityListener implements Listener {
          event.setCancelled(true);
       }
 
-      for (Block block : new ArrayList(event.blockList())) {
+      for (Block block : new ArrayList<Block>(event.blockList())) {
          if (block.hasMetadata(GadgetsMenu.getInstance().getPluginName())) {
             event.blockList().remove(block);
          }

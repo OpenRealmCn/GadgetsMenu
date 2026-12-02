@@ -1,113 +1,136 @@
-# GadgetsMenu — NMS development environment
+# GadgetsMenu — build environment
 
-Gradle project that compiles against the Minecraft **1.8.8** NMS classes without running
-BuildTools locally. NMS comes from the [CodeMC NMS repository](https://docs.codemc.io/faq/using-nms-repository/);
-running a test server is handled by the [run-paper](https://github.com/jpenilla/run-task) plugin.
+Gradle project that compiles the full **GadgetsMenu 4.24.0** plugin against Minecraft
+**1.8.8 through 26.3** without running BuildTools locally. NMS classes come from the
+[CodeMC NMS repository](https://docs.codemc.io/faq/using-nms-repository/); a test server is
+provided by the [run-paper](https://github.com/jpenilla/run-task) plugin.
+
+## Status
+
+| Check | Result |
+|---|---|
+| `./gradlew build` | passes, produces `build/libs/GadgetsMenu-4.24.0.jar` (~2.2 MB) |
+| NMS versions compiled | all 19 (`v1_8_R3` … `v26_3_R1`) |
+| `./gradlew runServer` | boots Paper 1.8.8 and loads the plugin |
+| Commands | `/gmenu about`, `/gmenu help`, `/gmysteryboxes help`, `/mysterydust help` all execute |
+| Data files | 55 config files + SQLite database generated on first run |
 
 ## Requirements
 
-| Component | Version |
-|---|---|
-| JDK | 21 (toolchain) |
-| Gradle | 9.9.2 (wrapper included) |
-| Minecraft | 1.8.8 |
-| Spigot artifact | `org.spigotmc:spigot:1.8.8-R0.1-SNAPSHOT` |
+| Component | Version | Why |
+|---|---|---|
+| JDK | 21 | toolchain for shared code and 1.17–1.21 NMS |
+| JDK | 25 | only for `v26_*` — those servers ship Java 25 class files |
+| Gradle | 9.9.2 | wrapper included |
+| Minecraft | 1.8.8 (default) | `runServer` target |
+
+Gradle resolves the JDK 25 toolchain automatically from the local installation; no
+`JAVA_HOME` juggling is needed.
 
 ## Quick start
 
 ```bash
-./gradlew build        # compile + package
-./gradlew runServer    # download and start a Paper 1.8.8 test server
-```
-
-The `runServer` task needs `run/eula.txt` with `eula=true`. Create it once:
-
-```bash
 mkdir -p run && printf 'eula=true\n' > run/eula.txt
+./gradlew build        # full plugin jar
+./gradlew runServer    # Paper 1.8.8 with the plugin installed
 ```
 
 `run/` is git-ignored.
 
-## How the NMS dependency works
+## How the build is structured
 
-`repositories` declares `https://repo.codemc.io/repository/nms/`, and the dependency is:
+The plugin ships one NMS implementation per server version and selects at runtime.
+Each implementation targets a different internal API, so they cannot share a classpath.
+The build mirrors that:
 
-```kotlin
-compileOnly("org.spigotmc:spigot:1.8.8-R0.1-SNAPSHOT")
+```
+com/                     shared code + 19 NMS implementation packages
+depend/                  vendored NoteBlockAPI
+stubs/src/main/java/     compile-time stand-ins for optional plugin APIs
 ```
 
-That artifact is the *full* server jar, not just the API. It contains:
+**`main` source set** — everything under `com/` and `depend/` except `nms/v*`. Compiled
+at `--release 8` against `paper-api 1.21.8` plus Adventure, Gson, Netty, JOML, Vault and
+PlaceholderAPI. Java 8 bytecode because a 1.8.8 server runs Java 8.
 
-- `org.bukkit.*` — the Bukkit API
-- `net.minecraft.server.v1_8_R3.*` — the NMS internals
-- `org.bukkit.craftbukkit.v1_8_R3.*` — the CraftBukkit bridge
+**`stubs` source set** — the eight optional integrations (Vault, PlayerPoints,
+LibsDisguises, iDisguise, DecentHolograms, TokenManager, CoinsAPI, ExcellentEconomy,
+CloudNet) are soft dependencies guarded by a plugin-present check. Only the members the
+plugin actually calls are declared. `compileOnly` everywhere: never packaged, never
+wins over a real plugin at runtime.
 
-So `import net.minecraft.server.v1_8_R3.MinecraftServer;` resolves with no extra setup.
-`compileOnly` keeps all of it out of the produced jar, which is correct: the server
-already provides every one of those classes at runtime.
+**`nms<version>` source set** — one per target, each with its own
+`org.spigotmc:spigot:<mc>-R0.1-SNAPSHOT` on the classpath:
+
+| Bytecode | Versions | Reason |
+|---|---|---|
+| `--release 8` | 1.8.8 – 1.16.5 | those servers run Java 8 |
+| `--release 17` | 1.17.1 – 1.21.11 | `instanceof` pattern matching in the sources |
+| `--release 25` | 26.1 – 26.3 | the Spigot jars are Java 25 class files |
+
+Every `nms*` output is merged into the single plugin jar.
 
 ## Configuration
 
-All tunables live in `gradle.properties`:
+`gradle.properties`:
 
 | Property | Default | Meaning |
 |---|---|---|
-| `minecraftVersion` | `1.8.8` | Version `runServer` boots |
-| `spigotVersion` | `1.8.8-R0.1-SNAPSHOT` | CodeMC NMS coordinate |
+| `projectVersion` | `4.24.0` | jar name and `plugin.yml` version |
+| `minecraftVersion` | `1.8.8` | version `runServer` boots |
 | `javaVersion` | `21` | Gradle toolchain |
-| `targetBytecode` | `21` | `--release` passed to javac |
-| `projectVersion` | `1.0.0` | Stamped into `plugin.yml` and the jar name |
+| `spigotVersion` | `1.8.8-R0.1-SNAPSHOT` | CodeMC coordinate |
 
-Override any of them from the command line. **On PowerShell, quote the whole argument**,
-otherwise `-PprojectVersion=2.5.0` gets split and Gradle looks for a task named `.0.0`:
+Override from the command line. **On PowerShell, quote the whole argument**, otherwise
+`-PprojectVersion=2.5.0` is split and Gradle looks for a task named `.0.0`:
 
 ```powershell
-./gradlew.bat build "-PprojectVersion=2.5.0"    # PowerShell
-./gradlew build -PprojectVersion=2.5.0          # bash
+./gradlew.bat build "-PprojectVersion=2.5.0"
+./gradlew build -PprojectVersion=2.5.0        # bash
 ```
 
-### Java 21 vs the 1.8.8 runtime
+## Upstream source fixes
 
-The toolchain is JDK 21 and Paper 1.8.8 starts fine on it — verified, `runServer` passes
-`-DPaper.IgnoreJavaVersion=true` and the server reaches `Done (…)`.
+Four defects in the decompiled upstream sources had to be corrected to compile:
 
-A **real** 1.8.8 server normally runs on Java 8 and will refuse Java 21 bytecode. If you
-plan to drop the jar onto one, build for Java 8 bytecode:
+| File | Defect |
+|---|---|
+| `CommandPermission.java` | `int var17 = true;` — decompiler leftover |
+| `EntityListener.java` | raw `new ArrayList(blockList())` assigned to `Block` |
+| `MySQLManager.java` | `catch (Exception e)` then calls `ex.printStackTrace()` |
+| `MysteryVault.java` | ternary assigning a `Double` inside its own initializer |
 
-```properties
-targetBytecode=8
+And one class of naming collision in the 1.19+ sources: `this.aJ` / `this.bc` resolves to
+the *method* of the same name rather than the field, because the field and a method share
+a name in the obfuscated classes. Access through a typed reference fixes it:
+
+```java
+if (((net.minecraft.world.entity.Entity) this).aJ) { ... }
 ```
 
-Building with `--release 8` is fully supported by the JDK 21 toolchain.
+Also in 1.19+: `null` passed to `EntityLiving.a(WorldServer, ItemStack)` is ambiguous with
+`EntityCreature.a(GeneratorAccess, EnumMobSpawn)` and needs an explicit
+`(ItemStack) null` cast.
 
-## Layout
+## Verification
 
-```
-src/main/java/com/example/nms188/   verification plugin (NMSExample)
-src/main/resources/plugin.yml       descriptor, ${version} filled at build time
-com/                                upstream multi-version source tree (see below)
-depend/                             vendored NoteBlockAPI
-```
-
-### About the `com/` tree
-
-`com/` holds the upstream GadgetsMenu source for Minecraft 1.8.8 through 26.x. It is **not**
-wired into this build. Of its 591 Java files, 258 reference post-1.8.8 API
-(`org.bukkit.block.data`, `Registry`, `entity.Llama`, `org.joml`, …) and produce 6903
-errors against the 1.8.8 classpath. Selecting the right subset per server version is a
-separate task; this project deliberately compiles only `src/main/java` so the two never
-collide.
-
-## Verification checks
-
-`./gradlew build runServer` is the end-to-end gate. The build also asserts, in CI, that the
-compiled class really links to NMS:
+`./gradlew build` is the gate; CI additionally asserts that the NMS classes are in the
+jar and that `plugin.yml` got its version substituted:
 
 ```
-javap -c -p -classpath build/classes/java/main \
-  com.example.nms188.NMSExamplePlugin | grep 'net/minecraft/server/v1_8_R3'
+unzip -l build/libs/*.jar | grep 'nms/v1_8_R3/NMSManagerImpl.class'
+unzip -p build/libs/*.jar plugin.yml | grep -E '^version: [0-9]'
+```
+
+Runtime proof from this project:
+
+```
+[GadgetsMenu] Initializing module v1_8_R3
+[GadgetsMenu] Successfully connected to SQLite database!
+[Server] CMDTEST_OK
 ```
 
 ## License
 
-Upstream GadgetsMenu is by YapZhenYie. See the repository for upstream terms.
+Upstream GadgetsMenu is by YapZhenYie and is not open source. This repository is a
+private build environment.

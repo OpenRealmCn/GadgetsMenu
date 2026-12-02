@@ -9,3 +9,8 @@ out/
 
 # Local build caches (server jars pulled for NMS work)
 cache/
+
+# Stray build outputs
+GadgetsMenu.jar
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
