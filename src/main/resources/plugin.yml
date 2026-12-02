@@ -1,9 +1,0 @@
-name: NMSExample
-main: com.example.nms188.NMSExamplePlugin
-version: ${version}
-author: SuperCat
-description: CodeMC NMS + run-paper verification plugin for Minecraft 1.8.8
-commands:
-  nmsinfo:
-    description: Print NMS server identity.
-    usage: /nmsinfo
