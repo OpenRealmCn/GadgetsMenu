@@ -176,14 +176,13 @@ tasks.named<Jar>("jar") {
     // net.minecraft.util.ARGB. They exist so the code compiles; the server supplies
     // the real ones at runtime, so none of them may ship in the jar.
     exclude(
-        "de/NeonnBukkit/**",
-        "de/dytanic/**",
-        "de/robingrether/**",
-        "eu/decentsoftware/**",
-        "me/libraryaddict/**",
-        "me/realized/**",
+        "de/**",
+        "eu/**",
+        "me/**",
+        "su/**",
         "org/black_ixx/**",
-        "su/nightexpress/**",
+        // The stub tree leaves an empty org/ directory entry behind.
+        "org/",
         "net/minecraft/util/**"
     )
     manifest {
